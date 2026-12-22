@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Unified Learning Roadmap</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -84,25 +84,37 @@ body.paused *{animation-play-state:paused!important}
 #logo{position:absolute;right:28px;bottom:28px;width:86px;height:auto;opacity:.5;z-index:40;pointer-events:none;user-select:none;animation:li 2s ease .5s backwards;transition:opacity 2.5s}
 @keyframes li{from{opacity:0}}body.ending #logo{opacity:0}
 /* Keep the microphone usable even when the slide is scaled down on a phone. */
-#voiceControls{position:fixed;left:50%;bottom:max(6px,1.6vh,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60}
-#voice{display:flex;align-items:center;justify-content:center;gap:8px;min-width:112px;min-height:40px;padding:0 14px;cursor:pointer;touch-action:manipulation;background:var(--c);color:#eee;border:1px solid var(--ln);border-radius:22px;font:600 13px Inter,Arial,sans-serif}
+body{position:fixed;top:0;left:0;width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#stage{position:fixed;top:0;bottom:0;left:0;right:0;overflow:hidden;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);left:env(safe-area-inset-left);right:env(safe-area-inset-right)}
+#voiceControls{display:flex;align-items:center;position:fixed;bottom:8px;left:50%;bottom:max(6px,1.6vh,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60}
+#voice,.step{display:flex;align-items:center;justify-content:center;gap:8px;min-width:112px;min-height:40px;padding:0 14px;cursor:pointer;touch-action:manipulation;background:var(--c);color:#eee;border:1px solid var(--ln);border-radius:22px;font:600 13px Inter,Arial,sans-serif}
 #voice:hover{border-color:#fff}
 #voice:focus-visible{outline:2px solid #fff;outline-offset:3px}
 #voice[aria-pressed=true]{color:#000;background:#fff}
 #voiceMessage{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(90vw,420px);background:var(--c);border:1px solid var(--ln);padding:10px 14px;border-radius:6px;font-size:14px;line-height:1.45;text-align:center;pointer-events:none}
 #voiceMessage:empty{display:none}
-body.ending #voice:not(:hover,:focus-visible)[aria-pressed=false]{opacity:0}
+#voiceControls button{margin:0 4px;min-height:44px}
+#voiceControls .step{min-width:44px;padding:0;font:24px Arial,sans-serif}
+#voiceControls button:focus{outline:2px solid white;outline-offset:2px}
+#voiceControls .step:hover{background:#333}
+#voiceControls #voice[hidden]{display:none}
+@media(max-width:1000px){#hint{display:none}}
+@media(max-width:280px){#voiceControls button{min-width:0;padding:0 6px}}
+@media(min-width:1800px){#voiceControls button{font-size:17px;min-height:50px}#voiceControls .step{min-width:50px}}
+@supports not (inset:0){.s,.w,.fin,#end,.cir p{top:0;bottom:0;left:0;right:0}}
 @media(max-height:420px){#voice{min-height:34px;font-size:12px}}
 @media print{#voiceControls{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}.p{display:none}.dot{opacity:1;offset-distance:100%}}
 </style></head><body>
-<div id="frame">
+<div id="stage"><div id="frame">
 <div id="deck"></div>
 <div id="rp"></div><div id="tag"></div><div id="hint">← → / SPACE NAVIGATE · P PAUSE · N NOTES · F FULLSCREEN · V VOICE</div>
 <div id="notes"></div><div id="bar"></div><div id="end"></div>
 <img id="logo" src="logo.png" alt="" draggable="false" onerror="this.style.display='none'">
 </div>
-<div id="voiceControls">
+</div>
+<div id="voiceControls" role="group" aria-label="Presentation controls">
+  <button type="button" class="step" id="prevSlide" aria-label="Previous slide">←</button>
   <button id="voice" type="button" aria-label="Voice navigation" aria-pressed="false" aria-keyshortcuts="V" title="Enable voice navigation (V). Your browser may process speech online.">
     <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
       <rect x="9" y="2" width="6" height="13" rx="3"/>
@@ -110,6 +122,7 @@ body.ending #voice:not(:hover,:focus-visible)[aria-pressed=false]{opacity:0}
     </svg>
     <span>Voice</span>
   </button>
+  <button type="button" class="step" id="nextSlide" aria-label="Next slide">→</button>
   <div id="voiceMessage" role="status" aria-live="polite"></div>
 </div>
 <script>
@@ -173,8 +186,19 @@ const N=[
 const deck=document.getElementById('deck');deck.innerHTML=S.map((h,i)=>`<section class=s id=s${i+1}>${h}</section>`).join('');
 const rp=document.getElementById('rp');rp.innerHTML='<i></i>'.repeat(8);
 const sl=[...deck.children];let k=-1,tm=[];
-const fit=()=>{const s=Math.min(innerWidth/1920,innerHeight/1080),f=document.getElementById('frame');f.style.transform=`scale(${s}) translate(-50%,-50%)`;f.style.transformOrigin='0 0';f.style.left='50%';f.style.top='50%';f.style.marginLeft=0;f.style.transform=`translate(${-960*s}px,${-540*s}px) scale(${s})`};
-addEventListener('resize',fit);fit();
+const stage=document.getElementById('stage'), frame=document.getElementById('frame');
+function fit(){
+  const w=stage.clientWidth||innerWidth, h=stage.clientHeight||innerHeight;
+  const room=Math.max(1,h-56);
+  const scale=Math.min(w/1920,room/1080);
+  frame.style.left=(w-1920*scale)/2+'px';
+  frame.style.top=(room-1080*scale)/2+'px';
+  frame.style.transform='scale('+scale+')';
+}
+addEventListener('resize',fit);
+addEventListener('orientationchange',()=>setTimeout(fit,250));
+if(window.ResizeObserver) new ResizeObserver(fit).observe(stage);
+fit();
 function seq(){const ws=[...document.querySelectorAll('.w')],fin=document.querySelector('.fin:not(.ty)'),ty=document.querySelector('.ty');
  [...ws,fin,ty].forEach(e=>e.classList.remove('sh'));tm.forEach(clearTimeout);tm=[];
  const sm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -188,17 +212,46 @@ function go(n){if(n<0)return;if(n>=sl.length){document.body.classList.add('endin
  const m=Math.max(0,k-1);rp.classList.toggle('sh',k>=1);[...rp.children].forEach((e,i)=>e.classList.toggle('f',i<(k<2?0:k-1)));
  if(k===9)seq();else tm.forEach(clearTimeout)}
 const nx=()=>document.body.classList.contains('ending')?0:go(k+1),pv=()=>document.body.classList.contains('ending')?go(sl.length-1):go(k-1);
-addEventListener('keydown',e=>{const x=e.key;
- if(e.target.id==='voice' && (x===' '||x==='Enter'))return;
- if([' ','ArrowRight','ArrowDown','PageDown','Enter'].includes(x)){e.preventDefault();nx()}
- else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(x)){e.preventDefault();pv()}
+addEventListener('keydown',e=>{const x=({13:'Enter',32:' ',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',412:'MediaRewind',417:'MediaFastForward',424:'MediaTrackPrevious',425:'MediaTrackNext'})[e.keyCode] || e.key;
+ if(['voice','prevSlide','nextSlide'].includes(e.target.id) && (x===' '||x==='Enter'))return;
+ if([' ','ArrowRight','ArrowDown','PageDown','Enter','Right','MediaTrackNext','MediaFastForward','Select'].includes(x)){e.preventDefault();nx()}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace','Left','MediaTrackPrevious','MediaRewind'].includes(x)){e.preventDefault();pv()}
  else if(x==='Home')go(0);else if(x==='End')go(9);
  else if(x==='p'||x==='P')document.body.classList.toggle('paused');
  else if(x==='n'||x==='N')document.getElementById('notes').classList.toggle('sh');
- else if(x==='f'||x==='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
-addEventListener('click',e=>e.clientX<innerWidth*.2?pv():nx());
-let tx=0;addEventListener('touchstart',e=>tx=e.changedTouches[0].clientX,{passive:true});
-addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)d<0?nx():pv()},{passive:true});
+ else if(x==='f'||x==='F'){
+   const root=document.documentElement;
+   const active=document.fullscreenElement||document.webkitFullscreenElement;
+   const action=active?(document.exitFullscreen||document.webkitExitFullscreen):(root.requestFullscreen||root.webkitRequestFullscreen);
+   if(action){const result=action.call(active?document:root);if(result&&result.catch)result.catch(()=>{});}
+ }});
+for(const id of ['prevSlide','nextSlide']){
+  const control=document.getElementById(id);
+  control.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(e.detail)control.blur();
+    if(id==='prevSlide')pv();else nx();
+  });
+  for(const t of ['touchstart','touchend'])control.addEventListener(t,e=>e.stopPropagation(),{passive:true});
+}
+let tx=null,ty=0,lastSwipe=-Infinity;
+addEventListener('click',e=>{
+  if(Date.now()-lastSwipe>400) e.clientX<innerWidth*.2?pv():nx();
+});
+addEventListener('touchstart',e=>{
+  tx=e.touches&&e.touches.length>1?null:e.changedTouches[0].clientX;
+  ty=e.changedTouches[0].clientY||0;
+},{passive:true});
+addEventListener('touchcancel',()=>{tx=null});
+addEventListener('touchend',e=>{
+  if(tx===null)return;
+  const point=e.changedTouches[0],d=point.clientX-tx;
+  tx=null;
+  if(Math.abs(d)>40&&Math.abs(d)>Math.abs((point.clientY||0)-ty)){
+    lastSwipe=Date.now();
+    if(d<0)nx();else pv();
+  }
+},{passive:true});
 go(0);
 
 // Voice uses the same slide transitions and end screen as the arrow keys.
@@ -207,10 +260,15 @@ go(0);
   const button = document.getElementById('voice');
   const label = button.querySelector('span');
   const message = document.getElementById('voiceMessage');
+  if(!Recognition){
+    button.hidden=true;
+    document.getElementById('hint').textContent='← → / SPACE NAVIGATE · P PAUSE · N NOTES';
+  }
   const offTitle = button.title;
   let enabled = false, current = null, restartTimer, messageTimer, shortSessions = 0;
 
-  const android = /Android/i.test(navigator.userAgent || '');
+  const singlePhrase = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+    (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   let lastDirection, lastTime, failures = 0;
   function moveByVoice(transcript) {
     const words = transcript.toLowerCase().replace(/[.,!?।]+/g,' ').trim().replace(/\s+/g,' ');
@@ -254,7 +312,7 @@ go(0);
       const rec = current = new Recognition();
       rec.lang = /^en-/i.test(navigator.language) ? navigator.language : 'en-IN';
       // Android may reuse result index 0 across utterances. Start a fresh session for each.
-      rec.continuous = !android;
+      rec.continuous = !singlePhrase;
       rec.interimResults = true;
       rec.onstart = () => {
         if (current !== rec) return;
@@ -284,10 +342,10 @@ go(0);
           return;
         }
         const errors = {
-          'not-allowed': 'Microphone access was blocked. Allow it in Chrome’s site settings and try Voice again.',
+          'not-allowed': 'Microphone access was blocked. Allow it in browser and device settings and try Voice again.',
           'service-not-allowed': 'Speech recognition is blocked. Try Chrome on HTTPS or localhost.',
           'audio-capture': 'Check that your microphone is connected and available, then try Voice again.',
-          'network': 'Speech connection failed. Open this link in Google Chrome and check your internet.',
+          'network': 'Speech connection failed. Try a supported browser and check your internet.',
           'language-not-supported': 'Your browser does not support this English speech setting.'
         };
         disable(errors[event.error] || 'Voice stopped. Select Voice to try again.');
@@ -300,7 +358,7 @@ go(0);
         shortSessions = !processed && !pending.trim() && Date.now() - started < 1500 ? shortSessions + 1 : 0;
         if (shortSessions >= 3) return disable('Voice could not stay connected. Select Voice to retry.');
         label.textContent = 'Starting…';
-        restartTimer = setTimeout(listen, failures ? 900 * failures : android ? 160 : 350);
+        restartTimer = setTimeout(listen, failures ? 900 * failures : singlePhrase ? 160 : 350);
       };
       rec.start();
     } catch {
@@ -333,7 +391,7 @@ go(0);
     button.addEventListener(type, event => event.stopPropagation(), {passive: true});
   }
   addEventListener('keydown', event => {
-    if (event.key.toLowerCase() === 'v' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) toggleVoice();
+    if ((event.key||'').toLowerCase() === 'v' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) toggleVoice();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && enabled) disable();
