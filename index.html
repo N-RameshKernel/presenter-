@@ -210,10 +210,28 @@ go(0);
   const offTitle = button.title;
   let enabled = false, current = null, restartTimer, messageTimer, shortSessions = 0;
 
-  function notify(text) {
+  const android = /Android/i.test(navigator.userAgent || '');
+  let lastDirection, lastTime, failures = 0;
+  function moveByVoice(transcript) {
+    const words = transcript.toLowerCase().replace(/[.,!?।]+/g,' ').trim().replace(/\s+/g,' ');
+    const match = /^(?:please )?(?:go (?:to )?(?:the )?)?(next|previous|back)(?: (?:page|slide))?(?: please)?$/.exec(words);
+    if (!match) {
+      if (words && words.split(' ').length <= 3) notify('Try “next slide” or “previous slide”.', 1600);
+      return;
+    }
+    const direction = match[1] === 'next' ? 1 : -1;
+    const now = Date.now();
+    if (direction === lastDirection && now - lastTime < 750) return;
+    lastTime = now;
+    lastDirection = direction;
+    if (direction > 0) nx(); else pv();
+    notify(document.body.classList.contains('ending') ? 'End of presentation' : 'Slide ' + (k+1) + ' of ' + sl.length, 950);
+  }
+
+  function notify(text, duration = 5000) {
     clearTimeout(messageTimer);
     message.textContent = text;
-    messageTimer = setTimeout(() => { message.textContent = ''; }, 5000);
+    messageTimer = setTimeout(() => { message.textContent = ''; }, duration);
   }
 
   function disable(reason = '') {
@@ -231,12 +249,13 @@ go(0);
   function listen(firstStart = false) {
     if (!enabled) return;
     const started = Date.now();
-    let processed = 0;
+    let processed = 0, pending = '';
     try {
       const rec = current = new Recognition();
       rec.lang = /^en-/i.test(navigator.language) ? navigator.language : 'en-IN';
-      rec.continuous = true;
-      rec.interimResults = false;
+      // Android may reuse result index 0 across utterances. Start a fresh session for each.
+      rec.continuous = !android;
+      rec.interimResults = true;
       rec.onstart = () => {
         if (current !== rec) return;
         label.textContent = 'Listening';
@@ -244,26 +263,31 @@ go(0);
       };
       rec.onresult = event => {
         if (current !== rec) return;
-        // The browser can resend earlier results. Act only on new, final phrases.
-        for (let i = Math.max(processed, event.resultIndex); i < event.results.length; i++) {
+        failures = 0;
+        pending = '';
+        for (let i = Math.max(processed, event.resultIndex || 0); i < event.results.length; i++) {
           const result = event.results[i];
-          if (!result.isFinal) continue;
+          if (!result.isFinal) {
+            pending += ' ' + result[0].transcript;
+            continue;
+          }
           processed = i + 1;
-          const words = result[0].transcript.toLowerCase().trim().replace(/[.!?,]+$/, '').trim();
-          const command = /^(next|previous)(?: (?:page|slide))?$/.exec(words);
-          if (!command) continue;
-          notify('');
-          if (command[1] === 'next') nx();
-          else pv();
+          moveByVoice(result[0].transcript);
         }
       };
       rec.onerror = event => {
-        if (current !== rec || event.error === 'no-speech') return;
+        if (current !== rec) return;
+        pending = '';
+        if (event.error === 'no-speech') return;
+        if (['network','aborted'].includes(event.error) && ++failures <= 2) {
+          notify('Reconnecting voice…', 1400);
+          return;
+        }
         const errors = {
           'not-allowed': 'Microphone access was blocked. Allow it in Chrome’s site settings and try Voice again.',
           'service-not-allowed': 'Speech recognition is blocked. Try Chrome on HTTPS or localhost.',
           'audio-capture': 'Check that your microphone is connected and available, then try Voice again.',
-          'network': 'Speech recognition lost its connection. Check your internet and try Voice again.',
+          'network': 'Speech connection failed. Open this link in Google Chrome and check your internet.',
           'language-not-supported': 'Your browser does not support this English speech setting.'
         };
         disable(errors[event.error] || 'Voice stopped. Select Voice to try again.');
@@ -271,11 +295,12 @@ go(0);
       rec.onend = () => {
         if (current !== rec) return;
         current = null;
+        if (pending.trim()) moveByVoice(pending);
         // Browsers can end continuous recognition after silence or a time limit.
-        shortSessions = !processed && Date.now() - started < 1500 ? shortSessions + 1 : 0;
+        shortSessions = !processed && !pending.trim() && Date.now() - started < 1500 ? shortSessions + 1 : 0;
         if (shortSessions >= 3) return disable('Voice could not stay connected. Select Voice to retry.');
         label.textContent = 'Starting…';
-        restartTimer = setTimeout(listen, 350);
+        restartTimer = setTimeout(listen, failures ? 900 * failures : android ? 160 : 350);
       };
       rec.start();
     } catch {
@@ -288,6 +313,8 @@ go(0);
     if (!Recognition) return notify('Speech recognition is unavailable here. Open the file in Chrome or use the arrow keys.');
     if (!window.isSecureContext) return notify('Open the presentation over HTTPS or localhost to use the microphone.');
     enabled = true;
+    lastDirection = null;
+    failures = 0;
     shortSessions = 0;
     button.setAttribute('aria-pressed', 'true');
     button.title = 'Stop voice navigation (V)';
