@@ -104,12 +104,16 @@ body{position:fixed;top:0;left:0;width:100%;-webkit-text-size-adjust:100%;text-s
 @supports not (inset:0){.s,.w,.fin,#end,.cir p{top:0;bottom:0;left:0;right:0}}
 @media(max-height:420px){#camera{min-height:34px;font-size:12px}}
 
-#tracker{position:fixed;right:2vw;top:7vh;width:clamp(128px,16vw,230px);background:#111;border:1px solid #777;border-radius:12px;overflow:hidden;pointer-events:none;z-index:55}
+#tracker{position:fixed;right:2vw;top:7vh;width:clamp(128px,16vw,230px);background:#111;border:1px solid #777;border-radius:12px;overflow:hidden;pointer-events:auto;z-index:55}
 #preview{display:block;width:100%;height:clamp(75px,14vh,165px);object-fit:contain;transform:scaleX(-1)}
 #gestureTip{display:block;text-align:center;padding:7px 3px;color:white;font:12px/1.4 Arial,sans-serif}
 @media print{#tracker{display:none}}
 @media print{#cameraControls{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}.p{display:none}.dot{opacity:1;offset-distance:100%}}
+
+#meter{height:5px;background:#444;position:relative}
+#marker{position:absolute;width:10px;height:9px;top:-2px;border-radius:5px;background:#77ffd0;transform:translateX(-50%)}
+#mode{background:#eee;color:#111;border:0;padding:8px 4px;width:100%;font:bold 12px Arial;cursor:pointer}
 </style></head><body>
 <div id="stage"><div id="frame">
 <div id="deck"></div>
@@ -124,7 +128,7 @@ body{position:fixed;top:0;left:0;width:100%;-webkit-text-size-adjust:100%;text-s
   <button type="button" class="step" id="nextSlide" aria-label="Next slide">→</button>
   <div id="cameraMessage" role="status" aria-live="polite"></div>
 </div>
-<aside id="tracker" hidden><video id="preview" muted playsinline autoplay></video><span id="gestureTip"></span></aside>
+<aside id="tracker" hidden><video id="preview" muted playsinline autoplay></video><div id="meter"><i id="marker" hidden></i></div><span id="gestureTip"></span><button type="button" id="mode">Use motion mode</button></aside>
 <script>
 const W=(t,b='')=>`<span class=mask style="--b:${b}">${t.split(' ').map((w,i)=>`<i style="--i:${i}"><span>${w}</span></i>`).join(' ')}</span>`;
 const H=(e,h)=>`<div class="eb up">${e}</div><h2>${W(h)}</h2>`;
@@ -213,7 +217,7 @@ function go(n){if(n<0)return;if(n>=sl.length){document.body.classList.add('endin
  if(k===9)seq();else tm.forEach(clearTimeout)}
 const nx=()=>document.body.classList.contains('ending')?0:go(k+1),pv=()=>document.body.classList.contains('ending')?go(sl.length-1):go(k-1);
 addEventListener('keydown',e=>{const x=({13:'Enter',32:' ',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',412:'MediaRewind',417:'MediaFastForward',424:'MediaTrackPrevious',425:'MediaTrackNext'})[e.keyCode] || e.key;
- if(['camera','prevSlide','nextSlide'].includes(e.target.id) && (x===' '||x==='Enter'))return;
+ if(['mode','camera','prevSlide','nextSlide'].includes(e.target.id) && (x===' '||x==='Enter'))return;
  if([' ','ArrowRight','ArrowDown','PageDown','Enter','Right','MediaTrackNext','MediaFastForward','Select'].includes(x)){e.preventDefault();nx()}
  else if(['ArrowLeft','ArrowUp','PageUp','Backspace','Left','MediaTrackPrevious','MediaRewind'].includes(x)){e.preventDefault();pv()}
  else if(x==='Home')go(0);else if(x==='End')go(9);
@@ -254,37 +258,65 @@ addEventListener('touchend',e=>{
 },{passive:true});
 go(0);
 
-// Coordinates follow the mirrored selfie preview. A swipe must start near center.
+// Work in mirrored coordinates, like the selfie preview.
+function palm(hand){
+ if(!hand)return null;
+ const mean=axis=>[0,5,9,13,17].reduce((sum,i)=>sum+hand[i][axis],0)/5;
+ return {x:1-mean('x'),y:mean('y')};
+}
 function swipeTracker(){
-  let start=null, last=0, readyAt=0, samples=0;
-  return function track(hand, now){
-    if(now<readyAt)return 'Return to center';
-    if(!hand || now-last>260) start=null;
-    last=now;
-    if(!hand)return 'Show an open palm';
-    const dist=(a,b)=>Math.hypot(hand[a].x-hand[b].x,hand[a].y-hand[b].y);
-    if([8,12,16,20].filter(i=>dist(i,0)>1.15*dist(i-2,0)).length<3){
-      start=null;return 'Open your hand';
-    }
-    const x=1-(hand[5].x+hand[9].x+hand[13].x+hand[17].x)/4;
-    const y=hand[9].y;
-    if(start && (now-start.t>950 || Math.abs(y-start.y)>.17))start=null;
-    if(!start){
-      if(Math.abs(x-.5)>.13)return 'Center your palm';
-      start={x,y,t:now};samples=1;return 'Swipe left or right';
-    }
-    const dx=x-start.x;
-    samples++;
-    if(samples>=3 && now-start.t>=90 && Math.abs(dx)>.21 && Math.abs(dx)>1.6*Math.abs(y-start.y)){
-      start=null;readyAt=now+950;
-      return dx<0?'next':'previous';
-    }
-    return '← Next · Previous →';
-  };
+ let points=[],lockedUntil=0;
+ return function track(point,now,motion){
+   if(now<lockedUntil)return 'Return hand to rest';
+   points=points.filter(p=>now-p.t<1100);
+   if(!point)return motion?'Move across the camera':'Show hand or try motion mode';
+   if(points.length && now-points[points.length-1].t>450)points=[];
+   const {x,y}=point;
+   points.push({x,y,t:now});
+   const threshold=motion ? .19 : .125;
+   for(const p of points){
+     const dx=x-p.x,dy=y-p.y;
+     if(now-p.t<75 || Math.abs(dx)<threshold || Math.abs(dx)<1.35*Math.abs(dy))continue;
+     if(motion && points.length<3)continue;
+     points=[];lockedUntil=now+1100;
+     return dx<0?'next':'previous';
+   }
+   return '← Next · Previous →';
+ };
+}
+// Optional camera-only mode for hands the landmark detector cannot see.
+function motionReader(){
+ const canvas=document.createElement('canvas');
+ canvas.width=96;canvas.height=64;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ let prev=null;
+ return video=>{
+   ctx.drawImage(video,0,0,96,64);
+   const pixels=ctx.getImageData(0,0,96,64).data;
+   let n=0,x=0,y=0;
+   if(prev)for(let i=0;i<pixels.length;i+=4){
+     const delta=Math.abs(pixels[i]-prev[i])+Math.abs(pixels[i+1]-prev[i+1])+Math.abs(pixels[i+2]-prev[i+2]);
+     if(delta<85)continue;
+     n++;x+=(i/4)%96;y+=Math.floor(i/384);
+   }
+   prev=pixels;
+   if(n<32||n>2100)return null;
+   return {x:1-x/n/96,y:y/n/64};
+ };
 }
 (() => {
  const btn=document.getElementById('camera'), video=document.getElementById('preview');
  const panel=document.getElementById('tracker'), tip=document.getElementById('gestureTip');
+ const marker=document.getElementById('marker'),mode=document.getElementById('mode');
+ let motion=false,readMotion,track;
+ function switchMode(useMotion){
+   motion=useMotion;track=swipeTracker();marker.hidden=true;
+   readMotion=motion?motionReader():null;
+   mode.textContent=motion?'Use hand tracking':'Use motion mode';
+   tip.textContent=motion?'Keep camera still · Swipe across':'Show your hand';
+ }
+ for(const type of ['touchstart','touchend','click']) panel.addEventListener(type,e=>e.stopPropagation());
+ mode.addEventListener('click',()=>switchMode(!motion));
  const msg=document.getElementById('cameraMessage');
  let active=false, token=0, stream, model, raf, timer, toast;
  function say(text){
@@ -303,7 +335,7 @@ function swipeTracker(){
    if(!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
      return say('Camera unavailable. Try Chrome or Safari over HTTPS, or use the arrows.');
    active=true;
-   const id=++token, track=swipeTracker();
+   const id=++token;mode.hidden=true;marker.hidden=true;
    btn.textContent='Cancel';btn.setAttribute('aria-pressed','true');
    say('Allow camera access. Video stays on this device.');
    timer=setTimeout(()=>stop('Camera timed out. Close floating overlays and check camera permission.'),30000);
@@ -324,24 +356,27 @@ function swipeTracker(){
      if(id!==token)return;
      const detector=await HandLandmarker.createFromOptions(files,{
        baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},
-       runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.6
+       runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.35,minHandPresenceConfidence:.35,minTrackingConfidence:.35
      });
      if(id!==token){detector.close();return;}
-     model=detector;clearTimeout(timer);btn.textContent='Stop camera';
+     model=detector;switchMode(false);mode.hidden=false;clearTimeout(timer);btn.textContent='Stop camera';
      let last=-100,frameTime=-1;
      function tick(now){
        if(id!==token)return;
        if(video.readyState>=2 && video.currentTime!==frameTime && now-last>=55){
          last=now;frameTime=video.currentTime;
          try{
-           const state=track(model.detectForVideo(video,now).landmarks[0],now);
+           const point=motion?readMotion(video):palm(model.detectForVideo(video,now).landmarks[0]);
+           marker.hidden=!point;
+           if(point)marker.style.left=Math.max(0,Math.min(100,point.x*100))+'%';
+           const state=track(point,now,motion);
            if(state==='next'||state==='previous'){
              if(state==='next')nx();else pv();
              say(document.body.classList.contains('ending')?'End of presentation':'Slide '+(k+1)+' of '+sl.length);
              clearTimeout(toast);toast=setTimeout(()=>say(''),900);
              tip.textContent='Return to center';
            }else tip.textContent=state;
-         }catch(e){stop('Tracking stopped. Retry Camera or use the arrows.');return;}
+         }catch(e){if(!motion){switchMode(true);raf=requestAnimationFrame(tick);return;}stop('Tracking stopped. Retry Camera or use the arrows.');return;}
        }
        raf=requestAnimationFrame(tick);
      }
