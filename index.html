@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unified Learning Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#B3B3B3;--c:#121212;--ln:rgba(255,255,255,.28)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:#fff;overflow:hidden;font-family:Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#frame{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;background:#000;overflow:hidden}
+.s{position:absolute;inset:0;padding:70px 150px 130px 90px;display:flex;flex-direction:column;justify-content:center;gap:22px;opacity:0;visibility:hidden;transform:scale(1.05);transition:opacity .5s,transform .9s cubic-bezier(.2,.7,.2,1),visibility 0s .5s}
+.s.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+h1,h2{font-family:"Space Grotesk",Sora,sans-serif;letter-spacing:-.03em;line-height:1}
+h1{font-size:128px}h2{font-size:78px}
+.mono,.eb,.chip,.plat,.sk b,.lbl{font-family:"JetBrains Mono",monospace}
+.eb{font-size:17px;letter-spacing:.3em;color:var(--g);text-transform:uppercase}
+.mask i{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.1em;font-style:normal}
+.mask i span{display:inline-block;transform:translateY(112%);transition:transform .5s cubic-bezier(.2,.8,.2,1) calc(var(--b,0s) + var(--i)*.08s + .3s)}
+.on .mask i span{transform:none}
+.up{opacity:0;transform:translateY(16px);transition:opacity .4s calc(var(--b,0s) + var(--i,0)*.07s + .5s),transform .4s calc(var(--b,0s) + var(--i,0)*.07s + .5s)}
+.on .up{opacity:1;transform:none}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{font-size:15px;border:1px solid var(--ln);padding:8px 14px;border-radius:3px;color:#ddd}
+.sk{font-size:20px;color:var(--g)}.sk b{color:#fff;font-size:15px;letter-spacing:.2em;margin-right:12px}
+.plat{display:flex;gap:26px;align-items:baseline;font-size:17px;border-top:1px solid var(--ln);padding-top:16px;flex-wrap:wrap}
+.plat b{color:var(--g);font-size:14px;letter-spacing:.2em}.plat small{color:var(--g);font-size:12px;margin-left:8px}
+.box{border:1.5px solid #fff;padding:14px 18px;border-radius:3px;background:var(--c);font-size:19px}
+.d{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s ease calc(var(--b,0s) + var(--i,0)*.25s + .4s)}
+.on .d{stroke-dashoffset:0}
+svg{overflow:visible}svg text{font-family:"JetBrains Mono",monospace;fill:#fff}
+/* S1 */
+.p{position:absolute;left:960px;top:540px;width:10px;height:10px;border-radius:50%;background:#fff;opacity:0}
+.on .p{animation:conv 1.1s cubic-bezier(.5,0,.8,.5) forwards}
+@keyframes conv{0%{opacity:1;transform:translate(var(--x),var(--y))}100%{opacity:0;transform:none}}
+#s1{align-items:center;text-align:center;--b:1.1s}
+.hl{width:520px;height:2px;background:#fff;transform:scaleX(0);transition:transform .8s ease .9s}.on .hl{transform:none}
+.big{font-family:"Space Grotesk",sans-serif;font-size:40px;line-height:1.15;letter-spacing:.04em}
+/* S2 */
+.rm{position:relative;width:1680px;height:520px}.rm svg{position:absolute;inset:0}
+.nd{position:absolute;width:190px;transform:translate(-50%,-50%) scale(.6);opacity:0;text-align:center;transition:.45s calc(var(--i)*.33s + .6s)}
+.on .nd{opacity:1;transform:translate(-50%,-50%)}
+.nd i{display:block;width:16px;height:16px;border:2px solid #fff;border-radius:50%;background:#000;margin:0 auto 10px}
+.nd b{font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--g);display:block}.nd span{font-size:19px;font-weight:600}
+.dot{position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:#fff;opacity:0;offset-rotate:0deg}
+.on .dot{animation:go 3.2s linear .4s forwards}@keyframes go{0%{offset-distance:0;opacity:1}100%{offset-distance:100%;opacity:1}}
+/* fan, arch */
+.fan{display:flex;align-items:center}.nodec{width:200px;height:200px;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:600;font-size:19px;flex:none}
+.rows{display:flex;flex-direction:column;gap:10px;flex:1}.rows .box{height:62px;display:flex;align-items:center}
+.arch{display:flex;align-items:center}.arch .box{width:210px;text-align:center;font-size:18px}
+.cn{flex:1;height:2px;background:var(--ln);position:relative;transform-origin:left;transform:scaleX(0);transition:transform .4s calc(var(--i)*.3s + .6s)}.on .cn{transform:none}
+.cn i{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:#fff;opacity:0}.on .cn i{animation:fl 1.6s linear infinite calc(var(--i)*.3s + 1.5s)}
+@keyframes fl{0%{left:0;opacity:1}100%{left:100%;opacity:1}}
+/* S7 */
+.two{display:flex;justify-content:space-between;align-items:center}.two ul{list-style:none;width:380px;display:grid;gap:11px;font-size:23px}
+.two li{border-bottom:1px solid var(--ln);padding-bottom:6px}.cir{position:relative;width:560px;height:420px}
+.cir div{position:absolute;top:40px;width:340px;height:340px;border:2px solid #fff;border-radius:50%;display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-size:15px;color:var(--g);transition:left 1.2s ease 2.2s}
+#c1{left:-10px}#c2{left:230px}.on #c1{left:60px}.on #c2{left:160px}
+.cir p{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-family:"Space Grotesk",sans-serif;font-size:24px;opacity:0;transition:opacity .6s 3.2s}.on .cir p{opacity:1}
+.m{display:flex;gap:14px;align-items:center;font-size:22px;justify-content:center}.m b{font-weight:600}.m em{color:var(--g);font-style:normal}
+/* S8 */
+.st{display:flex;align-items:flex-end;gap:10px;height:430px}
+.st div{flex:1;border:1.5px solid #fff;border-bottom:0;background:var(--c);height:0;padding:12px;font-size:17px;font-weight:600;transition:height .5s ease calc(var(--i)*.28s + .5s)}
+.on .st div{height:calc(var(--h)*1%)}.st small{display:block;font-family:"JetBrains Mono",monospace;color:var(--g);font-size:13px}
+/* S9 */
+.pipe{display:flex;gap:8px;position:relative}.pipe .box{flex:1;font-size:15px;min-height:110px;position:relative;padding:12px}
+.pipe .box:after{content:"✓";position:absolute;right:8px;bottom:6px;opacity:0;transition:opacity .3s calc(var(--i)*.35s + .9s)}.on .pipe .box:after{opacity:1}
+.pdot{position:absolute;top:-14px;left:0;width:10px;height:10px;border-radius:50%;background:#fff;opacity:0}.on .pdot{animation:pd 3.3s linear .8s forwards}
+@keyframes pd{0%{left:0;opacity:1}100%{left:99%;opacity:1}}
+.car{overflow:hidden;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);padding:14px 0}
+.car div{display:flex;gap:46px;white-space:nowrap;width:max-content;font-family:"JetBrains Mono",monospace;font-size:17px}.car small{color:var(--g)}
+.on .car div{animation:mq 28s linear infinite}@keyframes mq{to{transform:translateX(-50%)}}
+/* S10 */
+#s10{align-items:center;text-align:center}.w{position:absolute;inset:0;display:grid;place-items:center;font:700 220px "Space Grotesk",sans-serif;opacity:0;transform:scale(.92);transition:.4s}
+.w.sh{opacity:1;transform:none}.fin{position:absolute;inset:0;padding:0 200px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:30px;opacity:0;transition:opacity .6s}.fin.sh{opacity:1}
+.fin .q{font-size:28px;line-height:1.5;color:#ddd;max-width:1300px}
+/* chrome */
+#bar{position:absolute;left:0;bottom:0;height:3px;background:#fff;transition:width .6s}
+#rp{position:absolute;top:34px;left:90px;display:flex;gap:6px;opacity:0;transition:opacity .5s}#rp.sh{opacity:1}
+#rp i{width:46px;height:3px;background:var(--ln);transition:background .5s}#rp i.f{background:#fff}
+#tag{position:absolute;top:28px;right:150px;font:14px "JetBrains Mono",monospace;color:var(--g);letter-spacing:.15em}
+#hint{position:absolute;left:90px;bottom:30px;font:13px "JetBrains Mono",monospace;color:#777;letter-spacing:.12em}
+#notes{position:absolute;left:90px;bottom:70px;width:1500px;background:rgba(18,18,18,.96);border:1px solid var(--ln);padding:18px 24px;font-size:20px;line-height:1.5;color:#ddd;display:none;z-index:50}#notes.sh{display:block}
+#end{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s;z-index:30}body.ending #end{opacity:1}
+body.paused *{animation-play-state:paused!important}
+#logo{position:absolute;right:28px;bottom:28px;width:86px;height:auto;opacity:.5;z-index:40;pointer-events:none;user-select:none;animation:li 2s ease .5s backwards;transition:opacity 2.5s}
+@keyframes li{from{opacity:0}}body.ending #logo{opacity:0}
+/* Keep the microphone usable even when the slide is scaled down on a phone. */
+#voiceControls{position:fixed;left:50%;bottom:max(6px,1.6vh,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60}
+#voice{display:flex;align-items:center;justify-content:center;gap:8px;min-width:112px;min-height:40px;padding:0 14px;cursor:pointer;touch-action:manipulation;background:var(--c);color:#eee;border:1px solid var(--ln);border-radius:22px;font:600 13px Inter,Arial,sans-serif}
+#voice:hover{border-color:#fff}
+#voice:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#voice[aria-pressed=true]{color:#000;background:#fff}
+#voiceMessage{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(90vw,420px);background:var(--c);border:1px solid var(--ln);padding:10px 14px;border-radius:6px;font-size:14px;line-height:1.45;text-align:center;pointer-events:none}
+#voiceMessage:empty{display:none}
+body.ending #voice:not(:hover,:focus-visible)[aria-pressed=false]{opacity:0}
+@media(max-height:420px){#voice{min-height:34px;font-size:12px}}
+@media print{#voiceControls{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}.p{display:none}.dot{opacity:1;offset-distance:100%}}
+</style></head><body>
+<div id="frame">
+<div id="deck"></div>
+<div id="rp"></div><div id="tag"></div><div id="hint">← → / SPACE NAVIGATE · P PAUSE · N NOTES · F FULLSCREEN · V VOICE</div>
+<div id="notes"></div><div id="bar"></div><div id="end"></div>
+<img id="logo" src="logo.png" alt="" draggable="false" onerror="this.style.display='none'">
+</div>
+<div id="voiceControls">
+  <button id="voice" type="button" aria-label="Voice navigation" aria-pressed="false" aria-keyshortcuts="V" title="Enable voice navigation (V). Your browser may process speech online.">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+      <rect x="9" y="2" width="6" height="13" rx="3"/>
+      <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/>
+    </svg>
+    <span>Voice</span>
+  </button>
+  <div id="voiceMessage" role="status" aria-live="polite"></div>
+</div>
+<script>
+const W=(t,b='')=>`<span class=mask style="--b:${b}">${t.split(' ').map((w,i)=>`<i style="--i:${i}"><span>${w}</span></i>`).join(' ')}</span>`;
+const H=(e,h)=>`<div class="eb up">${e}</div><h2>${W(h)}</h2>`;
+const C=(a,n=0)=>`<div class=chips>${a.map((t,i)=>`<span class="chip up" style="--i:${i+n}">${t}</span>`).join('')}</div>`;
+const SK=t=>`<p class="sk up" style="--i:9"><b>SKILLS</b>${t}</p>`;
+const P=a=>`<div class="plat up" style="--i:11"><b>PLATFORMS</b>${a.map(([n,d])=>`<span>${n}${d?`<small>${d}</small>`:''}</span>`).join('')}</div>`;
+// roadmap geometry
+const ms=['Computational Foundations','Core Engineering','Emerging Technologies','Advanced Engineering','Skill Development','Projects & Certifications','Internships & Experience','Industry Readiness'];
+const pt=ms.map((_,i)=>[110+i*208,i%2?150:370]);
+let rd=`M${pt[0]}`;for(let i=1;i<8;i++){const[a,b]=pt[i-1],[c,d]=pt[i],m=(a+c)/2;rd+=`C${m},${b} ${m},${d} ${c},${d}`}
+const rm=`<div class=rm><svg width=1680 height=520><path class=d pathLength=1 d="${rd}" fill=none stroke=#fff stroke-width=2 style="transition-duration:3.4s;--i:0"/></svg>
+<div class=dot style="offset-path:path('${rd}')"></div>${pt.map(([x,y],i)=>`<div class=nd style="left:${x}px;top:${y}px;--i:${i}"><i></i><b>0${i+1}</b><span>${ms[i]}</span></div>`).join('')}</div>`;
+// S3 fan
+const f3=['CS Fundamentals · Computer Architecture','Programming: Python · C · Java','Object-Oriented Programming','Data Structures & Algorithms','Computational Thinking · Logical Problem-Solving','Linear Algebra · Calculus · Probability & Statistics'];
+const fan=`<div class=fan><div class="nodec up">COMPUTATIONAL<br>FOUNDATION</div><svg width=170 height=442 style="flex:none">${f3.map((_,i)=>`<path class=d pathLength=1 style="--i:${i}" d="M0,221 C80,221 90,${36+i*74} 170,${36+i*74}" fill=none stroke=#fff stroke-opacity=.6 />`).join('')}</svg><div class=rows>${f3.map((t,i)=>`<div class="box up" style="--i:${i+2}">${t}</div>`).join('')}</div></div>`;
+const arch=['User Interface','Frontend','Backend','REST APIs','Database','Infrastructure'];
+const ar=`<div class=arch>${arch.map((t,i)=>`<div class="box up" style="--i:${i*2}">${t}</div>${i<5?`<div class=cn style="--i:${i*2+1}"><i></i></div>`:''}`).join('')}</div>`;
+// S5 nested circles
+const nest=`<svg width=520 height=520 style="flex:none">${[[250,260,'AI',30],[190,320,'Machine Learning',150],[130,380,'Deep Learning',270],[70,440,'GenAI',445]].map(([r,y,t,ty],i)=>`<circle class=d pathLength=1 style="--i:${i*2}" cx=260 cy=${y} r=${r} fill=none stroke=#fff stroke-width=2 /><text class=up style="--i:${i*2+2}" x=260 y=${ty} text-anchor=middle font-size=${i==3?18:20}>${t}</text>`).join('')}</svg>`;
+const llm=['Transformers','LLMs','RAG','AI Agents','Multimodal AI'];
+// S6 blueprint
+const bx=(x,y,w,t,i)=>`<g class=up style="--i:${i}"><rect x=${x} y=${y} width=${w} height=56 fill=#121212 stroke=#fff /><text x=${x+w/2} y=${y+34} text-anchor=middle font-size=15>${t}</text></g>`;
+const ln=(d,i)=>`<path class=d pathLength=1 style="--i:${i}" d="${d}" fill=none stroke=#fff stroke-opacity=.7 />`;
+const bp=`<svg viewBox="0 0 1000 400" width=1000 height=400 style="flex:none"><rect class=d pathLength=1 x=210 y=20 width=590 height=360 fill=none stroke=#fff stroke-dasharray="6 6" style="stroke-dasharray:6 6;--i:0;stroke-dashoffset:0;opacity:.4"/><text x=225 y=45 font-size=13 fill=#B3B3B3 style="fill:#B3B3B3">CLOUD · DOCKER · KUBERNETES</text>
+${bx(0,172,110,'Client',1)}${ln('M110,200H160',2)}${bx(160,172,130,'Load Balancer',2)}
+${[0,1,2].map(k=>ln(`M290,200C320,200 320,${88+k*112} 350,${88+k*112}`,4)+bx(350,60+k*112,120,'Server '+(k+1),k?5+k:3)).join('')}
+${[0,1,2].map(k=>ln(`M470,${88+k*112}C500,${88+k*112} 500,200 530,200`,7)).join('')}${bx(530,172,100,'Cache',7)}${ln('M630,200H670',8)}${bx(670,172,110,'Database',8)}
+${ln('M780,200H830',9)}${bx(830,172,130,'Security',9)}<text class=up style="--i:10" x=500 y=395 text-anchor=middle font-size=14>CI/CD → DevOps → MLOps · LLMOps</text></svg>`;
+const tech=['Programming','Problem-solving','Data Analysis','System Thinking','Debugging & Testing','AI Literacy','Cloud Computing','Technical Documentation','Research & Development'];
+const prof=['Communication','Critical Thinking','Teamwork','Leadership','Adaptability','Time Management','Decision-Making','Presentation Skills','Project Management'];
+const li=(a,n)=>a.map((t,i)=>`<li class=up style="--i:${i+n}">${t}</li>`).join('');
+const steps=['Practical Exercises','Mini Projects','Intermediate Projects','Collaborative Projects','Open-Source Contributions','Hackathons','Research & Innovation','Real-World Products'];
+const pipe=['Technical Knowledge','Practical Skills','Real-World Projects','GitHub Portfolio','Resume','LinkedIn Profile','Interview Prep','Internship Applications','Industry Experience'];
+const car=[['LinkedIn','Corporate · networking'],['Internshala','Student internships, India'],['AICTE Portal','Student internships'],['Unstop','Internships · challenges'],['Wellfound','Startups'],['Google Summer of Code','Open-source mentorship'],['National Career Service','Careers'],['Forage','Virtual job simulations']];
+const cr=car.map(([n,d])=>`<span>${n} <small>${d}</small></span>`).join('');
+const S=[
+`<div class=p style="--x:-900px;--y:-480px"></div><div class=p style="--x:900px;--y:-480px"></div><div class=p style="--x:-900px;--y:480px"></div><div class=p style="--x:900px;--y:480px"></div>
+<div class="hl" style="margin:0 auto"></div><h1>${W('UNIFIED LEARNING ROADMAP','1.1s')}</h1><p class="up big" style="--i:0;font-size:34px;color:#B3B3B3">From Fundamentals to Industry Readiness</p><div class="hl" style="margin:0 auto"></div><div class="up big" style="--i:3">DIFFERENT GOALS.<br>ONE LEARNING PATH.</div><div class="up eb" style="--i:5">Knowledge • Skills • Technology • Experience • Innovation</div>`,
+`${H('Complete Learning Journey','ONE PATH. ENDLESS POSSIBILITIES.')}${rm}`,
+`${H('01 · Computational Foundations','BUILD THE FOUNDATION.')}${fan}${SK('Programming · analytical thinking · mathematical reasoning · computational thinking · problem-solving')}${P([['Harvard CS50','CS fundamentals'],['HackerRank','practice'],['LeetCode','DSA'],['Khan Academy','maths']])}`,
+`${H('02 · Core Engineering & Development','UNDERSTAND HOW SYSTEMS WORK.')}${ar}${C(['Operating Systems','Computer Networks','DBMS','SQL & NoSQL','SDLC','Agile','Frontend & Backend','REST APIs','Git & GitHub','SOLID Principles','Testing & Debugging'],12)}${SK('Software development · database management · debugging · API integration · documentation · collaboration')}${P([['NPTEL'],['freeCodeCamp'],['GitHub Skills'],['roadmap.sh'],['GeeksforGeeks']])}`,
+`${H('03 · Emerging & Intelligent Technologies','BEYOND TRADITIONAL COMPUTING.')}<div style="display:flex;gap:50px;align-items:center">${nest}<div style="display:grid;gap:22px">${C(['Data Science','Analysis & Visualization','Supervised / Unsupervised Learning','Reinforcement Learning','NLP','Computer Vision','Intelligent Automation'],6)}<div class="eb up" style="--i:14">Built on the Transformer architecture</div><div class=chips>${llm.map((t,i)=>`<span class="box up" style="--i:${i*2+15};padding:10px 16px;font-size:17px">${t}</span>`).join('<span class=up style="--i:16">→</span>')}</div></div></div>${SK('Data analysis · mathematical modelling · AI literacy · model evaluation · automation · research')}${P([['Kaggle'],['DeepLearning.AI'],['Hugging Face Learn'],['Google ML Crash Course'],['Coursera']])}`,
+`${H('04 · Advanced Engineering','THINK BIG. BUILD SMART.')}<div style="display:flex;gap:40px;align-items:center">${bp}<div style="display:grid;gap:12px;align-content:center">${C(['LLD','HLD','Design Patterns','Software Architecture','Distributed Systems','Microservices','Scalability','Load Balancing','Caching','Cloud Computing','Docker & Kubernetes','CI/CD · DevOps','MLOps · LLMOps','Cybersecurity','Performance Optimization'],11)}</div></div>${SK('System thinking · architecture · cloud management · automation · security awareness · reliability')}${P([['AWS Skill Builder'],['Microsoft Learn'],['Google Cloud'],['KodeKloud'],['Cisco Networking Academy']])}`,
+`${H('05 · Essential Skill Development','KNOWLEDGE IS NOT ENOUGH.')}<div class=two><ul><li class="eb up">Technical</li>${li(tech,1)}</ul><div class=cir><div id=c1>TECHNICAL</div><div id=c2>PROFESSIONAL</div><p>PROFESSIONAL<br>COMPETENCE</p></div><ul><li class="eb up">Professional</li>${li(prof,1)}</ul></div><div class="m up" style="--i:12"><b>Learn</b><em>→</em><b>Practice</b><em>→</em><b>Implement</b><em>→</em><b>Evaluate</b><em>→</em><b>Improve</b></div>`,
+`${H('06 · Projects, Certifications & Innovation','TURN KNOWLEDGE INTO EXPERIENCE.')}<div class=st>${steps.map((t,i)=>`<div style="--i:${i};--h:${(i+1)*11+12}"><small>0${i+1}</small>${t}</div>`).join('')}</div><div class="big up" style="--i:10;font-size:34px">BUILD. EXPERIMENT. INNOVATE.</div><p class="sk up" style="--i:11">Project quality and practical knowledge matter more than collecting certificates alone.</p>${P([['GitHub','portfolio'],['Unstop','competitions'],['Devpost','hackathons'],['NPTEL','certifications'],['Coursera'],['edX']])}`,
+`${H('07 · Internships & Industry Exposure','ENTER THE REAL WORLD.')}<div class=pipe><div class=pdot></div>${pipe.map((t,i)=>`<div class="box up" style="--i:${i}">${t}</div>`).join('')}</div>${C(['Industry experience','Networking','Technical mentorship','Real-world problem-solving','Workplace understanding','Career exploration'],9)}<div class="car up" style="--i:12"><div>${cr}${cr}</div></div><p class="sk up" style="--i:13">Internships, open-source mentorship (GSoC) and virtual simulations (Forage) differ. Eligibility and age requirements vary.</p><div class="big up" style="--i:14;font-size:30px">SKILLS CREATE OPPORTUNITIES. EXPERIENCE BUILDS CONFIDENCE.</div>`,
+`${['LEARN.','PRACTICE.','BUILD.','INNOVATE.','GROW.'].map(t=>`<div class=w>${t}</div>`).join('')}<div class=fin><svg width=1200 height=20><path id=lp d="M0,10H1200" stroke=#fff stroke-width=2 fill=none /></svg><h2 style="font-size:60px">ONE ROADMAP. UNLIMITED POSSIBILITIES.</h2><p class=q>Different career aspirations do not require completely disconnected learning journeys. A strong common foundation, practical skills, continuous learning, and industry experience create multiple opportunities for professional growth.</p><div class=big style="font-size:32px">LEARN TOGETHER. BUILD TOGETHER. GROW TOGETHER.</div></div><div class="fin ty"><h1>THANK YOU</h1></div>`];
+const N=[
+['Member 1 · 0:15','Open on black. Four ideas, four directions, one path. We have different goals, but we are following the same learning roadmap.'],
+['Member 1 · 0:35','Eight milestones: foundations, core engineering, emerging technologies, advanced engineering, skills, projects and certifications, internships, industry readiness. One continuous path, no branches.'],
+['Member 1 · 0:50','Programming in Python, C and Java, OOP, data structures and algorithms, computer architecture, and the maths behind it. Practice on CS50, HackerRank, LeetCode, Khan Academy. Transition: Next, my teammate shows how real systems work.'],
+['Member 2 · 0:50','Follow a request from UI to frontend, backend, APIs, database and infrastructure. Mention OS, networks, SQL/NoSQL, SDLC, Agile, Git, SOLID, testing. Platforms: NPTEL, freeCodeCamp, GitHub Skills, roadmap.sh, GeeksforGeeks.'],
+['Member 2 · 0:50','AI contains ML, which contains deep learning, which contains generative AI. Transformers power LLMs; RAG, agents and multimodal systems are built around them. RL belongs to ML. Transition: Now we scale all this up.'],
+['Member 3 · 0:50','One server becomes a distributed system: load balancing, caching, containers, Kubernetes, CI/CD, MLOps/LLMOps, security. Cover LLD, HLD, design patterns, microservices in notes. Platforms: AWS, Microsoft Learn, Google Cloud, KodeKloud, Cisco.'],
+['Member 3 · 0:50','Technical and professional skills merge into professional competence. Method: learn, practice, implement, evaluate, improve. Transition: skills grow through projects.'],
+['Member 4 · 0:40','Climb from exercises to real products. Quality of projects and practical knowledge beat collecting certificates. Platforms: GitHub, Unstop, Devpost, NPTEL, Coursera, edX.'],
+['Member 4 · 0:40','Pipeline from knowledge to industry experience. Distinguish internships, GSoC mentorship and Forage simulations; eligibility and age rules vary. Skills create opportunities; experience builds confidence.'],
+['Member 4 · 0:20','Learn, practice, build, innovate, grow. Read the closing statement. Learn together, build together, grow together. Thank you. Press Next once more to fade to black.']];
+const deck=document.getElementById('deck');deck.innerHTML=S.map((h,i)=>`<section class=s id=s${i+1}>${h}</section>`).join('');
+const rp=document.getElementById('rp');rp.innerHTML='<i></i>'.repeat(8);
+const sl=[...deck.children];let k=-1,tm=[];
+const fit=()=>{const s=Math.min(innerWidth/1920,innerHeight/1080),f=document.getElementById('frame');f.style.transform=`scale(${s}) translate(-50%,-50%)`;f.style.transformOrigin='0 0';f.style.left='50%';f.style.top='50%';f.style.marginLeft=0;f.style.transform=`translate(${-960*s}px,${-540*s}px) scale(${s})`};
+addEventListener('resize',fit);fit();
+function seq(){const ws=[...document.querySelectorAll('.w')],fin=document.querySelector('.fin:not(.ty)'),ty=document.querySelector('.ty');
+ [...ws,fin,ty].forEach(e=>e.classList.remove('sh'));tm.forEach(clearTimeout);tm=[];
+ const sm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(sm){fin.classList.add('sh');tm.push(setTimeout(()=>{fin.classList.remove('sh');ty.classList.add('sh')},4000));return}
+ ws.forEach((w,i)=>{tm.push(setTimeout(()=>w.classList.add('sh'),400+i*850),setTimeout(()=>w.classList.remove('sh'),400+i*850+750))});
+ tm.push(setTimeout(()=>fin.classList.add('sh'),4900),setTimeout(()=>{fin.classList.remove('sh');ty.classList.add('sh')},13500))}
+function go(n){if(n<0)return;if(n>=sl.length){document.body.classList.add('ending');return}
+ document.body.classList.remove('ending');k=n;sl.forEach((s,i)=>s.classList.toggle('on',i===k));
+ const nt=N[k];document.getElementById('notes').textContent=nt[1];document.getElementById('tag').textContent=nt[0].toUpperCase();
+ document.getElementById('bar').style.width=(k+1)*10+'%';
+ const m=Math.max(0,k-1);rp.classList.toggle('sh',k>=1);[...rp.children].forEach((e,i)=>e.classList.toggle('f',i<(k<2?0:k-1)));
+ if(k===9)seq();else tm.forEach(clearTimeout)}
+const nx=()=>document.body.classList.contains('ending')?0:go(k+1),pv=()=>document.body.classList.contains('ending')?go(sl.length-1):go(k-1);
+addEventListener('keydown',e=>{const x=e.key;
+ if(e.target.id==='voice' && (x===' '||x==='Enter'))return;
+ if([' ','ArrowRight','ArrowDown','PageDown','Enter'].includes(x)){e.preventDefault();nx()}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(x)){e.preventDefault();pv()}
+ else if(x==='Home')go(0);else if(x==='End')go(9);
+ else if(x==='p'||x==='P')document.body.classList.toggle('paused');
+ else if(x==='n'||x==='N')document.getElementById('notes').classList.toggle('sh');
+ else if(x==='f'||x==='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
+addEventListener('click',e=>e.clientX<innerWidth*.2?pv():nx());
+let tx=0;addEventListener('touchstart',e=>tx=e.changedTouches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)d<0?nx():pv()},{passive:true});
+go(0);
+
+// Voice uses the same slide transitions and end screen as the arrow keys.
+(() => {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const button = document.getElementById('voice');
+  const label = button.querySelector('span');
+  const message = document.getElementById('voiceMessage');
+  const offTitle = button.title;
+  let enabled = false, current = null, restartTimer, messageTimer, shortSessions = 0;
+
+  function notify(text) {
+    clearTimeout(messageTimer);
+    message.textContent = text;
+    messageTimer = setTimeout(() => { message.textContent = ''; }, 5000);
+  }
+
+  function disable(reason = '') {
+    enabled = false;
+    clearTimeout(restartTimer);
+    const old = current;
+    current = null; // Discard late results, including those delivered during abort().
+    if (old) old.abort();
+    button.setAttribute('aria-pressed', 'false');
+    button.title = offTitle;
+    label.textContent = 'Voice';
+    notify(reason);
+  }
+
+  function listen(firstStart = false) {
+    if (!enabled) return;
+    const started = Date.now();
+    let processed = 0;
+    try {
+      const rec = current = new Recognition();
+      rec.lang = /^en-/i.test(navigator.language) ? navigator.language : 'en-IN';
+      rec.continuous = true;
+      rec.interimResults = false;
+      rec.onstart = () => {
+        if (current !== rec) return;
+        label.textContent = 'Listening';
+        if (firstStart) notify('Pause, then say “next” or “previous” by itself.');
+      };
+      rec.onresult = event => {
+        if (current !== rec) return;
+        // The browser can resend earlier results. Act only on new, final phrases.
+        for (let i = Math.max(processed, event.resultIndex); i < event.results.length; i++) {
+          const result = event.results[i];
+          if (!result.isFinal) continue;
+          processed = i + 1;
+          const words = result[0].transcript.toLowerCase().trim().replace(/[.!?,]+$/, '').trim();
+          const command = /^(next|previous)(?: (?:page|slide))?$/.exec(words);
+          if (!command) continue;
+          notify('');
+          if (command[1] === 'next') nx();
+          else pv();
+        }
+      };
+      rec.onerror = event => {
+        if (current !== rec || event.error === 'no-speech') return;
+        const errors = {
+          'not-allowed': 'Microphone access was blocked. Allow it in Chrome’s site settings and try Voice again.',
+          'service-not-allowed': 'Speech recognition is blocked. Try Chrome on HTTPS or localhost.',
+          'audio-capture': 'Check that your microphone is connected and available, then try Voice again.',
+          'network': 'Speech recognition lost its connection. Check your internet and try Voice again.',
+          'language-not-supported': 'Your browser does not support this English speech setting.'
+        };
+        disable(errors[event.error] || 'Voice stopped. Select Voice to try again.');
+      };
+      rec.onend = () => {
+        if (current !== rec) return;
+        current = null;
+        // Browsers can end continuous recognition after silence or a time limit.
+        shortSessions = !processed && Date.now() - started < 1500 ? shortSessions + 1 : 0;
+        if (shortSessions >= 3) return disable('Voice could not stay connected. Select Voice to retry.');
+        label.textContent = 'Starting…';
+        restartTimer = setTimeout(listen, 350);
+      };
+      rec.start();
+    } catch {
+      disable('Voice could not start. Check microphone access and try Chrome on HTTPS or localhost.');
+    }
+  }
+
+  function toggleVoice() {
+    if (enabled) return disable();
+    if (!Recognition) return notify('Speech recognition is unavailable here. Open the file in Chrome or use the arrow keys.');
+    if (!window.isSecureContext) return notify('Open the presentation over HTTPS or localhost to use the microphone.');
+    enabled = true;
+    shortSessions = 0;
+    button.setAttribute('aria-pressed', 'true');
+    button.title = 'Stop voice navigation (V)';
+    label.textContent = 'Starting…';
+    notify('Allow microphone access if prompted. Your browser may process speech online.');
+    listen(true);
+  }
+
+  // A tap on the microphone must never also change slides.
+  button.addEventListener('click', event => {
+    event.stopPropagation();
+    if (event.detail) button.blur();
+    toggleVoice();
+  });
+  for (const type of ['touchstart', 'touchend']) {
+    button.addEventListener(type, event => event.stopPropagation(), {passive: true});
+  }
+  addEventListener('keydown', event => {
+    if (event.key.toLowerCase() === 'v' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) toggleVoice();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && enabled) disable();
+  });
+  addEventListener('pagehide', () => { if (enabled) disable(); });
+})();
+</script></body></html>
